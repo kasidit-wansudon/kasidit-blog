@@ -66,7 +66,7 @@ export const ui = {
   },
   products: {
     eyebrow: { th: 'ผลงาน', en: 'Products & live experiments' } as Dict,
-    title: { th: 'ผลงานที่ออกตลาดจริง', en: 'Shipped products' } as Dict,
+    title: { th: 'ผลงานและงานทดลอง', en: 'Products and experiments' } as Dict,
     lead: {
       th: 'Studio ส่วนตัว + open-source framework ที่ใช้กับงานจริงทั้งใน SEA และ global',
       en: 'A personal studio and open-source framework used in real work across SEA and globally.',
@@ -136,7 +136,7 @@ export const ui = {
     learnMore: { th: 'ดูเพิ่ม', en: 'Learn more' } as Dict,
     statYears: { th: 'ปีที่สร้างระบบ production', en: 'years shipping production systems' } as Dict,
     statTeam: { th: 'คนในทีมที่ผมนำ', en: 'people on the team I lead' } as Dict,
-    statRepos: { th: 'repo บน GitHub', en: 'public repos on GitHub' } as Dict,
+    statRepos: { th: 'repo สาธารณะบน GitHub', en: 'public repos on GitHub' } as Dict,
     statBench: { th: 'SWE-bench resolved (vs 63% baseline)', en: 'SWE-bench resolved (vs 63% baseline)' } as Dict,
     storyEyebrow: { th: 'เส้นทางของผม', en: 'My story' } as Dict,
     storyTitle: { th: '{n} ปี จากศรีสะเกษถึงเม็กซิโกซิตี้', en: '{n} years, from Sisaket to Mexico City' } as Dict,
@@ -144,11 +144,16 @@ export const ui = {
       th: 'ตั้งแต่งานรับจ้างชิ้นแรก จนถึงหัวหน้าโปรแกรมเมอร์อีกซีกโลก',
       en: 'From my first paid project to leading engineering on the other side of the world.',
     } as Dict,
+    moreWork: { th: 'ผลงานและเครื่องมืออื่น', en: 'More projects and tools' } as Dict,
+    visit: { th: 'เปิดดู', en: 'Open' } as Dict,
+    postsTitle: { th: 'บทความล่าสุด', en: 'Latest posts' } as Dict,
+    postsLead: { th: 'เขียนเรื่อง AI, coding และการนำทีม dev', en: 'Notes on AI, coding and leading dev teams.' } as Dict,
+    postsAll: { th: 'อ่านบทความทั้งหมด', en: 'Read all posts' } as Dict,
     linksEyebrow: { th: 'ลิงก์ด่วน', en: 'Quick links' } as Dict,
     linksTitle: { th: 'ไปที่ระบบอื่นของผม', en: 'Jump to my other systems' } as Dict,
     linksLead: {
-      th: 'ทุกเว็บและเครื่องมือที่ผมดูแล รวมไว้ที่เดียว กดแล้วเปิดแท็บใหม่',
-      en: 'Every site and tool I run, in one place. Opens in a new tab.',
+      th: 'ทุกเว็บและเครื่องมือที่ผมดูแล รวมไว้ที่เดียว',
+      en: 'Every site and tool I run, in one place.',
     } as Dict,
     contactEyebrow: { th: 'ติดต่อ', en: 'Contact' } as Dict,
     contactTitle: {
@@ -243,6 +248,14 @@ export const quickLinks: {
   { title: 'QR Kasion', url: 'https://qr.kasion.dev', group: 'kasion', note: { th: 'IMEI → บาร์โค้ด', en: 'IMEI → barcode' } },
   { title: 'Oak Docs', url: 'https://kasidit-wansudon.github.io/oak-docs', group: 'kasidit-wans', note: { th: 'เอกสารเทคนิค', en: 'Technical docs' } },
 ];
+
+/** Real screens for the products shown first on the home page (files in /public/shots). */
+export const productShots: Record<string, { screen?: string; phone?: string; tint: string }> = {
+  Kasidit: { screen: 'kasidit', tint: '#f5a524' },
+  'Phlik Career': { screen: 'phlik', phone: 'phlik-phone', tint: '#22b8cf' },
+  'Sales Timing App': { phone: 'sales-phone', tint: '#2fae72' },
+  'Catering Control Tower': { screen: 'stock', tint: '#d9c7a4' },
+};
 
 export const productsContent = [
   {
@@ -349,10 +362,10 @@ export const productsContent = [
     eyebrow: { th: 'Open Source · Code', en: 'Open Source · Code' } as Dict,
     title: 'GitHub',
     description: {
-      th: '174 repos บน GitHub — Kasidit framework, Kasion suite, tools, experiments. ดู source code ได้ทั้งหมด',
-      en: '174 repositories — Kasidit framework, Kasion suite, internal tools, and experiments. All source.',
+      th: '136 repos สาธารณะบน GitHub — Kasidit framework, Kasion suite, tools, experiments. ดู source code ได้ทั้งหมด',
+      en: '136 public repositories — Kasidit framework, Kasion suite, internal tools, and experiments. All source.',
     } as Dict,
     url: 'https://github.com/kasidit-wansudon',
-    tags: ['Source', 'OSS', '174 repos'],
+    tags: ['Source', 'OSS', '136 repos'],
   },
 ];
