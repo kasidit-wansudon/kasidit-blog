@@ -18,7 +18,7 @@ Keep port 3417: the guestbook API (`../kasidit_guestbook_api`) accepts no other 
 ## Test
 
 ```bash
-npm run lint      # the only check, there are no automated tests
+npm run lint      # the only check; fails today, mostly on finished files under public/
 ```
 
 ## Deploy
