@@ -25,6 +25,16 @@ const PDFS = [
   { href: '/Resume_Kasidit_Wansudon_2026_TH.pdf', key: 'downloadPdfTh', primary: false },
 ] as const;
 
+/** Which part of the career map (/story) tells this job, by its start month. */
+const MAP_CHAPTER: Record<string, string> = {
+  '2021-02': 'freelance',
+  '2023-06': 'pos',
+  '2024-04': 'bangkok',
+  '2026-03': 'mexico',
+  '2026-04': 'side',
+  '2026-11': 'now',
+};
+
 export default function ResumeClient() {
   const { lang } = useLanguage();
 
@@ -103,6 +113,20 @@ export default function ResumeClient() {
             )}
           </div>
 
+          <a
+            href="/story"
+            className="group mt-6 inline-flex max-w-full items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.04] p-2 pr-5 transition hover:border-white/40"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/story/thumb.jpg" alt="" width={168} height={96} className="h-20 w-28 shrink-0 rounded-xl object-cover sm:h-24 sm:w-[168px]" />
+            <span>
+              <span className="block text-[17px] font-semibold">{lang === 'th' ? 'ดูงานของผมบนแผนที่ 3D' : 'See my work on a 3D map'}</span>
+              <span className="mt-1 block text-sm text-white/65">
+                {lang === 'th' ? 'ระบบที่เคยทำ และงานไหนพาไปสู่งานไหน' : 'What I built, and how one job led to the next'}
+              </span>
+            </span>
+          </a>
+
           <nav className="mt-8 flex flex-wrap gap-2" aria-label="Contact">
             {contacts.map((c) => (
               <a
@@ -158,6 +182,14 @@ export default function ResumeClient() {
                     </li>
                   ))}
                 </ul>
+                {MAP_CHAPTER[exp.start] ? (
+                  <a
+                    href={`/story#${MAP_CHAPTER[exp.start]}`}
+                    className="mt-3 inline-flex min-h-11 items-center text-[15px] font-medium text-[#8fb0ff] underline underline-offset-4 hover:text-white"
+                  >
+                    {lang === 'th' ? 'ดูช่วงนี้บนแผนที่' : 'See this part on the map'}
+                  </a>
+                ) : null}
                 {exp.techStack?.length ? (
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {exp.techStack.map((tech) => (

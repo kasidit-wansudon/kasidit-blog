@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/blog`, lastModified: latest, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/en/blog`, lastModified: latest, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/resume`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/story`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/guestbook`, changeFrequency: 'weekly', priority: 0.5 },
     { url: `${SITE_URL}/cascade`, changeFrequency: 'monthly', priority: 0.4 },
     ...posts.flatMap((p) => {
