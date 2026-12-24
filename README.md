@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# kasidit-blog
 
-## Getting Started
+Personal website of Kasidit Wansudon, a full-stack developer: blog, resume, guestbook and a 3D career map. Every page is in Thai and English. Next.js 16, with posts as Markdown files and no database.
 
-First, run the development server:
+**Live:** https://kasidit-wans.com (Vercel)
+
+## Run
+
+Needs Node 22 (`nvm use 22`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- -p 3417     # http://localhost:3417
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep port 3417: the guestbook API (`../kasidit_guestbook_api`) accepts no other local address. There is no test copy of it, so a message sent from the local site appears on the live guestbook.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Test
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint      # the only check, there are no automated tests
+```
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+Vercel publishes every push to `main`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | Holds |
+|---|---|
+| `content/blog/*.md` | Posts in Thai |
+| `content/blog/en/*.md` | The same posts in English, same file name |
+| `src/app` | Pages: home, blog, resume, guestbook, cascade |
+| `src/data/resume.ts` | Resume text, English and Thai |
+| `src/lib/i18n.ts` | Home page text, including its own copy of the work history (`storyChapters`) |
+| `public/story` | The career map, a finished build from another project |
 
-## Deploy on Vercel
+## Good to know
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Never edit `public/story` by hand. It is written by `npm run build` in `../../projects/career_story`; commit the result here.
+- A post needs `title`, `date`, `excerpt` and `tags` at the top of the file, each on one line, with `tags` as `["one", "two"]`. The file name becomes the address: only `a-z`, `0-9` and `-`.
+- A post with a future date has no page and is in no list until the first deploy on or after that date.
+- The PDF resumes in `public/` are separate files. Changing `src/data/resume.ts` does not change them.
+- Each job on the resume links to the career map by its start month. If you change a `start`, change `MAP_CHAPTER` in `src/app/resume/ResumeClient.tsx` too, or the link disappears.
