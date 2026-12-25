@@ -9,7 +9,8 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-package-lock.json
+# the machine-wide ignore file hides the lock file; this project needs it in git
+!package-lock.json
 yarn.lock
 
 # testing
