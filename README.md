@@ -18,7 +18,9 @@ Keep port 3417: the guestbook API (`../kasidit_guestbook_api`) accepts no other 
 ## Test
 
 ```bash
-npm run lint      # the only check; fails today, mostly on finished files under public/
+npm test          # post headers, links between posts, files that pages point at
+npm run lint
+npm run build     # also checks the types
 ```
 
 ## Deploy
@@ -38,6 +40,7 @@ Vercel publishes every push to `main`.
 
 ## Good to know
 
+- `public/og-image.png` (1200x630) is the share image of every page except the career map.
 - Never edit `public/story` by hand. It is written by `npm run build` in `../../projects/career_story`; commit the result here.
 - A post needs `title`, `date`, `excerpt` and `tags` at the top of the file, each on one line, with `tags` as `["one", "two"]`. The file name becomes the address: only `a-z`, `0-9` and `-`.
 - A post with a future date has no page and is in no list until the first deploy on or after that date.

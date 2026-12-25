@@ -50,6 +50,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    // The server cannot know the visitor's language, so the first render is Thai and this corrects it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLangState(detect());
     setHydrated(true);
   }, []);

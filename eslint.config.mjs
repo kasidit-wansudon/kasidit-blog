@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Finished files: the career map build and standalone pages.
+    "public/**",
   ]),
 ]);
 

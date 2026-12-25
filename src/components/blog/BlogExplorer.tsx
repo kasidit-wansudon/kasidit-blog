@@ -29,6 +29,8 @@ export default function BlogExplorer({
   const [tag, setTag] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [now, setNow] = useState<number | null>(null);
+  // Only after hydration: the page is static, so the build time would be the wrong "now".
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setNow(Date.now()), []);
 
   const tags = useMemo(() => {

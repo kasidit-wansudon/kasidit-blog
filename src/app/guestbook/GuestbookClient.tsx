@@ -90,6 +90,8 @@ export default function GuestbookClient() {
   }, []);
 
   useEffect(() => {
+    // Sets state only after the answer arrives.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
