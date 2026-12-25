@@ -61,3 +61,43 @@ test('the share image has the size the pages announce', () => {
   const png = fs.readFileSync(path.join(root, 'public/og-image.png'));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
+
+test('resume dates follow the language, the visitor clock, and never make up a month', async () => {
+  const { formatDateRange, formatExperienceDuration, yearsSince } = await import('../src/lib/resumeUtils.ts');
+  assert.equal(formatDateRange('2026-11', undefined, 'en'), 'Nov 2026 - Present');
+  assert.equal(formatDateRange('2026-11', undefined, 'th'), 'พ.ย. 2026 - ปัจจุบัน');
+  assert.equal(formatDateRange('2020', '2023', 'en'), '2020 - 2023');
+  const job = { role: '', company: '', highlights: [], start: '2025-11' };
+  const at = (iso, lang) => formatExperienceDuration(job, new Date(iso), lang);
+  assert.equal(at('2027-01-01T00:00:00Z', 'en'), '1 year 2 months');
+  assert.equal(at('2027-01-01T00:00:00Z', 'th'), '1 ปี 2 เดือน');
+  assert.equal(at('2025-11-30T23:00:00Z', 'th'), 'ไม่ถึงหนึ่งเดือน');
+  assert.equal(yearsSince('2021-02', new Date('2027-01-31T23:00:00Z')), 5);
+  assert.equal(yearsSince('2021-02', new Date('2027-02-01T00:00:00Z')), 6);
+});
+
+// The pages are built once. A clock read while rendering gives another text in the browser
+// than in the HTML as soon as the month changes, and React reports an error.
+test('no page reads the clock while it renders', () => {
+  for (const p of ['src/app/HomeClient.tsx', 'src/app/resume/ResumeClient.tsx', 'src/data/resume.ts']) {
+    assert.doesNotMatch(read(p), /new Date\(\)|Date\.now\(\)/, p);
+  }
+});
+
+test('every page names its own address, not the home page', () => {
+  assert.doesNotMatch(read('src/app/layout.tsx'), /canonical/);
+  for (const page of ['resume', 'guestbook', 'cascade']) {
+    assert.match(read(`src/app/${page}/page.tsx`), new RegExp(`metadata = pageMeta\\(\\s*'/${page}'`), page);
+  }
+});
+
+test('every answer carries the safety headers, and the guestbook may still be reached', async () => {
+  const { default: config } = await import('../next.config.ts');
+  const [{ source, headers }] = await config.headers();
+  const h = Object.fromEntries(headers.map((x) => [x.key, x.value]));
+  assert.equal(source, '/:path*');
+  assert.equal(h['X-Content-Type-Options'], 'nosniff');
+  assert.ok(h['Referrer-Policy'] && h['X-Frame-Options']);
+  const api = new URL(read('src/app/guestbook/GuestbookClient.tsx').match(/const API = '([^']+)'/)[1]).origin;
+  assert.ok(h['Content-Security-Policy'].match(/connect-src[^;]+/)[0].includes(api));
+});
