@@ -79,13 +79,12 @@ export interface ResumeData {
 
 /**
  * Whole years elapsed since a "YYYY-MM" start date (e.g. career start).
- * Evaluated at build time on the server and again in the browser, so the
- * count rolls over on the anniversary without editing any data.
+ * `now` comes from `useNow`, so the count rolls over on the anniversary without editing any data.
  */
-export function yearsSince(startYm: string, now: Date = new Date()): number {
+export function yearsSince(startYm: string, now: Date): number {
   const [y, m] = startYm.split('-').map(Number);
-  let years = now.getFullYear() - y;
-  if (now.getMonth() + 1 < (m || 1)) years -= 1;
+  let years = now.getUTCFullYear() - y;
+  if (now.getUTCMonth() + 1 < (m || 1)) years -= 1;
   return Math.max(0, years);
 }
 
@@ -275,17 +274,21 @@ export function parseResumeDate(dateStr: string): Date | null {
 
 /**
  * Format experience duration as a human-readable string.
- * e.g., "2 years 3 months" or "Present"
+ * e.g., "2 years 3 months" or "2 ปี 3 เดือน"
  */
-export function formatExperienceDuration(exp: ResumeExperience): string {
+export function formatExperienceDuration(exp: ResumeExperience, now: Date, lang: 'th' | 'en' = 'en'): string {
   const start = parseResumeDate(exp.start);
-  const end = exp.end ? parseResumeDate(exp.end) : new Date();
+  const end = exp.end ? parseResumeDate(exp.end) : new Date(now.getUTCFullYear(), now.getUTCMonth());
 
   if (!start || !end) return '';
 
   const totalMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
+
+  if (lang === 'th') {
+    return [years > 0 && `${years} ปี`, months > 0 && `${months} เดือน`].filter(Boolean).join(' ') || 'ไม่ถึงหนึ่งเดือน';
+  }
 
   const parts: string[] = [];
   if (years > 0) parts.push(`${years} year${years > 1 ? 's' : ''}`);
@@ -360,20 +363,21 @@ export function sortEducation(education: ResumeEducation[]): ResumeEducation[] {
   });
 }
 
+/** "Jan 2022" or "ม.ค. 2022": the same calendar years as the rest of the resume text. */
+export function formatMonth(dateStr: string, lang: 'th' | 'en' = 'en'): string {
+  if (/^\d{4}$/.test(dateStr)) return dateStr; // only the year is known: do not make up a month
+  const date = parseResumeDate(dateStr);
+  if (!date) return dateStr;
+  return date.toLocaleDateString(lang === 'th' ? 'th-TH-u-ca-gregory' : 'en-US', { month: 'short', year: 'numeric' });
+}
+
 /**
  * Generate a formatted date range string for display.
- * e.g., "Jan 2022 - Present" or "Jan 2020 - Dec 2022"
+ * e.g., "Jan 2022 - Present" or "ม.ค. 2020 - ธ.ค. 2022"
  */
-export function formatDateRange(start: string, end?: string): string {
-  const formatDate = (dateStr: string): string => {
-    const date = parseResumeDate(dateStr);
-    if (!date) return dateStr;
-
-    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  };
-
-  const startFormatted = formatDate(start);
-  const endFormatted = end ? formatDate(end) : 'Present';
+export function formatDateRange(start: string, end?: string, lang: 'th' | 'en' = 'en'): string {
+  const startFormatted = formatMonth(start, lang);
+  const endFormatted = end ? formatMonth(end, lang) : lang === 'th' ? 'ปัจจุบัน' : 'Present';
 
   return `${startFormatted} - ${endFormatted}`;
 }

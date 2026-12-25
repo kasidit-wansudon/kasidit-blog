@@ -8,6 +8,8 @@ export const metadata = pageMeta(
   'Full-stack developer & PM in Mexico City — Laravel, Vue.js, Go, Flutter, cloud infra, and the Kasidit AI coding framework.',
 );
 
+const builtAt = Date.now();
+
 export default function ResumePage() {
-  return <ResumeClient />;
+  return <ResumeClient builtAt={builtAt} />;
 }

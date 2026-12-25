@@ -364,10 +364,10 @@ export const productsContent = [
     eyebrow: { th: 'Open Source · Code', en: 'Open Source · Code' } as Dict,
     title: 'GitHub',
     description: {
-      th: '136 repos สาธารณะบน GitHub — Kasidit framework, Kasion suite, tools, experiments. ดู source code ได้ทั้งหมด',
-      en: '136 public repositories — Kasidit framework, Kasion suite, internal tools, and experiments. All source.',
+      th: '130+ repo สาธารณะบน GitHub — Kasidit framework, Kasion suite, tools, experiments. ดู source code ได้ทั้งหมด',
+      en: 'More than 130 public repositories — Kasidit framework, Kasion suite, internal tools, and experiments. All source.',
     } as Dict,
     url: 'https://github.com/kasidit-wansudon',
-    tags: ['Source', 'OSS', '136 repos'],
+    tags: ['Source', 'OSS', '130+ repos'],
   },
 ];

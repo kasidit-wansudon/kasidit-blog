@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useLanguage } from '@/components/LanguageProvider';
-import { resumeDataEN, resumeDataTH, resumeLabels } from '@/data/resume';
+import { CAREER_START, resumeDataEN, resumeDataTH, resumeLabels } from '@/data/resume';
 import { storyChapters, t } from '@/lib/i18n';
 import { PinIcon } from '@/components/Icons';
 import LuxButton from '@/components/LuxButton';
@@ -16,9 +16,11 @@ import {
   groupSkillsByCategory,
   sortExperiencesForResume,
   sortEducation,
+  yearsSince,
   ResumeSkill,
   ResumeProject,
 } from '@/lib/resumeUtils';
+import { useNow } from '@/lib/useNow';
 
 const PDFS = [
   { href: '/Resume_Kasidit_Wansudon_2026.pdf', key: 'downloadPdf', primary: true },
@@ -35,8 +37,10 @@ const MAP_CHAPTER: Record<string, string> = {
   '2026-11': 'now',
 };
 
-export default function ResumeClient() {
+export default function ResumeClient({ builtAt }: { builtAt: number }) {
   const { lang } = useLanguage();
+  const now = useNow(builtAt);
+  const years = yearsSince(CAREER_START, now);
 
   const data = lang === 'en' ? resumeDataEN : resumeDataTH;
   const labels = resumeLabels[lang];
@@ -60,13 +64,15 @@ export default function ResumeClient() {
           <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
             <span className="grid h-6 w-6 place-items-center rounded-md bg-white text-[11px] font-bold text-black">K</span>
             kasidit
-            <span className="hidden text-white/35 sm:inline">/ resume</span>
+            <span className="hidden text-white/60 sm:inline">/ resume</span>
           </Link>
           <div className="flex items-center gap-2">
             <LanguageToggle />
-            <LuxButton href="/" icon="back" iconSide="left" size="sm" className="hidden sm:inline-flex">
-              {labels.backToHome}
-            </LuxButton>
+            <span className="hidden sm:block">
+              <LuxButton href="/" icon="back" iconSide="left" size="sm">
+                {labels.backToHome}
+              </LuxButton>
+            </span>
           </div>
         </nav>
       </header>
@@ -79,7 +85,7 @@ export default function ResumeClient() {
           aria-hidden
         />
         <div className="relative mx-auto max-w-6xl">
-          <p className="flex items-center gap-2 text-sm text-white/50">
+          <p className="flex items-center gap-2 text-sm text-white/60">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400" />
             {profile.location}
           </p>
@@ -88,7 +94,7 @@ export default function ResumeClient() {
           </h1>
           <p className="mt-4 text-lg text-[#8fb0ff] md:text-xl">{profile.title}</p>
           {profile.summary ? (
-            <p className="mt-6 max-w-3xl leading-relaxed text-white/60 md:text-lg">{profile.summary}</p>
+            <p className="mt-6 max-w-3xl leading-relaxed text-white/60 md:text-lg">{profile.summary.replace('{years}', String(years))}</p>
           ) : null}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -155,12 +161,12 @@ export default function ResumeClient() {
                     !exp.end ? 'bg-[#2f6bff] shadow-[0_0_14px] shadow-[#2f6bff]' : 'bg-white/30'
                   }`}
                 />
-                <p className="text-xs text-white/40">
-                  {formatDateRange(exp.start, exp.end)} · {formatExperienceDuration(exp)}
+                <p className="text-xs text-white/60">
+                  {formatDateRange(exp.start, exp.end, lang)} · {formatExperienceDuration(exp, now, lang)}
                   {exp.location ? ` · ${exp.location}` : ''}
                 </p>
                 <h3 className="mt-2 text-xl font-medium tracking-tight md:text-2xl">{exp.role}</h3>
-                <p className="mt-1 text-white/55">
+                <p className="mt-1 text-white/60">
                   {exp.companyUrl ? (
                     <a href={exp.companyUrl} target="_blank" rel="noreferrer" className="hover:text-white">
                       {exp.company} ↗
@@ -169,7 +175,7 @@ export default function ResumeClient() {
                     exp.company
                   )}
                   {exp.isRemote ? (
-                    <span className="ml-2 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-white/45">
+                    <span className="ml-2 rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-white/60">
                       {labels.remote}
                     </span>
                   ) : null}
@@ -193,7 +199,7 @@ export default function ResumeClient() {
                 {exp.techStack?.length ? (
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {exp.techStack.map((tech) => (
-                      <span key={tech} className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/50">
+                      <span key={tech} className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/60">
                         {tech}
                       </span>
                     ))}
@@ -204,14 +210,14 @@ export default function ResumeClient() {
           </ol>
           {/* Small origin note: how far it has come */}
           <div className="mt-10 rounded-2xl border border-dashed border-white/15 px-5 py-4">
-            <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+            <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
               <PinIcon className="h-3.5 w-3.5 text-[#8fb0ff]" /> {lang === 'th' ? 'จุดเริ่มต้น' : 'Where it all started'} · {storyChapters[0].start.slice(0, 4)} ·{' '}
               {t(storyChapters[0].place, lang)}
             </p>
             <p className="mt-1.5 text-sm text-white/60">
               {t(storyChapters[0].role, lang)} →{' '}
               <span className="text-[#b9ccff]">
-                {profile.title.split(' · ')[0]} {lang === 'th' ? `ในอีก ${profile.yearsOfExperience} ปีต่อมา` : `${profile.yearsOfExperience} years later`}
+                {profile.title.split(' · ')[0]} {lang === 'th' ? `ในอีก ${years} ปีต่อมา` : `${years} years later`}
               </span>
             </p>
           </div>
@@ -224,7 +230,7 @@ export default function ResumeClient() {
             <div className="mt-5 space-y-5">
               {Object.entries(groupedSkills).map(([category, list]) => (
                 <div key={category}>
-                  <p className="text-xs font-medium text-white/40">{category}</p>
+                  <p className="text-xs font-medium text-white/60">{category}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {(list as ResumeSkill[]).map((skill) => (
                       <span
@@ -235,7 +241,7 @@ export default function ResumeClient() {
                             ? 'border-[#2f6bff]/60 bg-[#2f6bff]/15 text-white'
                             : skill.level === 'advanced'
                               ? 'border-white/20 text-white/85'
-                              : 'border-white/10 text-white/50'
+                              : 'border-white/10 text-white/60'
                         }`}
                       >
                         {skill.name}
@@ -245,7 +251,7 @@ export default function ResumeClient() {
                 </div>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap gap-4 border-t border-white/10 pt-4 text-[11px] text-white/45">
+            <div className="mt-5 flex flex-wrap gap-4 border-t border-white/10 pt-4 text-[11px] text-white/60">
               <Legend className="border-[#2f6bff]/60 bg-[#2f6bff]/15" label="Expert" />
               <Legend className="border-white/20" label="Advanced" />
               <Legend className="border-white/10" label="Intermediate+" />
@@ -258,12 +264,12 @@ export default function ResumeClient() {
               {sortedEducation.map((edu) => (
                 <div key={edu.institution} className="mt-4">
                   <p className="font-medium">{edu.institution}</p>
-                  <p className="mt-1 text-sm text-white/55">
+                  <p className="mt-1 text-sm text-white/60">
                     {edu.degree}
                     {edu.field ? ` ${lang === 'en' ? 'in ' : ''}${edu.field}` : ''}
                   </p>
-                  <p className="mt-1 text-xs text-white/40">
-                    {formatDateRange(edu.start, edu.end)}
+                  <p className="mt-1 text-xs text-white/60">
+                    {formatDateRange(edu.start, edu.end, lang)}
                     {edu.gpa ? ` · GPA ${edu.gpa}` : ''}
                   </p>
                 </div>
@@ -278,7 +284,7 @@ export default function ResumeClient() {
                 {languages.map((l) => (
                   <li key={l.name} className="flex items-baseline justify-between gap-4 text-sm">
                     <span className="font-medium">{l.name}</span>
-                    <span className="text-right text-white/45">{l.proficiency}</span>
+                    <span className="text-right text-white/60">{l.proficiency}</span>
                   </li>
                 ))}
               </ul>
@@ -300,11 +306,11 @@ export default function ResumeClient() {
                   className="group flex flex-col rounded-3xl border border-white/10 bg-[#0a0b0f] p-6 transition hover:-translate-y-0.5 hover:border-[#2f6bff]/50"
                 >
                   <h3 className="font-mono text-[15px] font-medium">{p.name}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-white/55">{p.description}</p>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{p.description}</p>
                   <div className="mt-5 flex items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
                       {p.techStack.map((tech) => (
-                        <span key={tech} className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/50">
+                        <span key={tech} className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/60">
                           {tech}
                         </span>
                       ))}
@@ -320,7 +326,7 @@ export default function ResumeClient() {
         ) : null}
       </div>
 
-      <footer className="border-t border-white/[0.06] px-4 py-10 text-center text-sm text-white/45">
+      <footer className="border-t border-white/[0.06] px-4 py-10 text-center text-sm text-white/60">
         <Link href="/" className="inline-flex items-center gap-1.5 transition hover:text-white">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
             <path d="M19 12H5m6-6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
@@ -337,7 +343,7 @@ export default function ResumeClient() {
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8fb0ff]">{children}</p>;
+  return <h2 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#8fb0ff]">{children}</h2>;
 }
 
 function Card({ children }: { children: React.ReactNode }) {

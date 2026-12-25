@@ -2,18 +2,16 @@
 
 // src/app/HomeClient.tsx — home, dark "growth" style: floating pill nav, dot-grid hero,
 // stack marquee, shipped work with real screens, two pillars, stats, posts, story, links, contact.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useLanguage } from '@/components/LanguageProvider';
-import { resumeDataEN } from '@/data/resume';
+import { CAREER_START, resumeDataEN, resumeDataTH } from '@/data/resume';
 import { productShots, productsContent, quickLinks, storyChapters, t, ui } from '@/lib/i18n';
-import {
-  formatDateRange,
-  getTopSkills,
-} from '@/lib/resumeUtils';
+import { formatMonth, getTopSkills, yearsSince } from '@/lib/resumeUtils';
+import { useNow } from '@/lib/useNow';
 
 import McpOverview from './McpOverview';
 import { PinIcon } from '@/components/Icons';
@@ -43,11 +41,15 @@ const NAV = [
   { href: 'https://tools.kasidit-wans.com', label: { th: 'Tools ↗', en: 'Tools ↗' } },
 ];
 
-export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta[]> }) {
+export default function HomeClient({ posts, builtAt }: { posts: Record<BlogLang, PostMeta[]>; builtAt: number }) {
   const { lang } = useLanguage();
+  const now = useNow(builtAt);
+  const years = yearsSince(CAREER_START, now);
   const [mcpOpen, setMcpOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { profile, skills } = resumeDataEN;
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const { skills } = resumeDataEN;
+  const { profile } = lang === 'en' ? resumeDataEN : resumeDataTH;
   const topSkills = getTopSkills(skills, 16);
   const storyOrigin = storyChapters[0];
   const storyLatest = storyChapters.slice(1).reverse();
@@ -60,7 +62,14 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
   return (
     <main className="min-h-screen overflow-x-hidden bg-black text-white" aria-labelledby="page-title">
       {/* Floating pill nav */}
-      <header className="fixed inset-x-0 top-3 z-50 px-3">
+      <header
+        className="fixed inset-x-0 top-3 z-50 px-3"
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape' || !menuOpen) return;
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }}
+      >
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/10 bg-black/60 py-2 pl-5 pr-2 backdrop-blur-xl">
           <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
             <span className="grid h-6 w-6 place-items-center rounded-md bg-white text-[11px] font-bold text-black">
@@ -86,6 +95,7 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
             <PillCta href={links.email} label={t(h.ctaPrimary, lang)} small />
             <button
               type="button"
+              ref={menuButton}
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-label="Menu"
@@ -270,9 +280,9 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
 
         {/* Big stats */}
         <section className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 lg:grid-cols-4">
-          <BigStat value={`${profile.yearsOfExperience}+`} label={t(h.statYears, lang)} />
+          <BigStat value={`${years}+`} label={t(h.statYears, lang)} />
           <BigStat value="5" label={t(h.statTeam, lang)} />
-          <BigStat value="136" label={t(h.statRepos, lang)} />
+          <BigStat value="130+" label={t(h.statRepos, lang)} />
           <BigStat value="75%" label={t(h.statBench, lang)} />
         </section>
 
@@ -305,7 +315,7 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
         {/* Story: latest first, with a small "where it started" note at the bottom */}
         <section id="story" className="scroll-mt-28">
           <SectionHead
-            title={t(h.storyTitle, lang).replace('{n}', String(profile.yearsOfExperience))}
+            title={t(h.storyTitle, lang).replace('{n}', String(years))}
             lead={t(h.storyLead, lang)}
             action={
               <Link href="/resume" className="text-sm text-white/60 transition hover:text-white">
@@ -337,7 +347,7 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
                   <p className={`text-3xl font-medium tracking-[-0.05em] md:text-4xl ${c.now ? 'text-[#8fb0ff]' : 'text-white/80'}`}>
                     {c.now ? (lang === 'th' ? 'ตอนนี้' : 'Now') : c.start.slice(0, 4)}
                   </p>
-                  <p className="mt-1 text-xs text-white/60">{formatDateRange(c.start).split(' - ')[0]}</p>
+                  <p className="mt-1 text-xs text-white/60">{formatMonth(c.start, lang)}</p>
                 </div>
                 <span
                   className={`absolute left-0 top-2.5 grid h-[15px] w-[15px] place-items-center rounded-full border md:left-[9rem] ${
@@ -372,7 +382,7 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
               />
               <div className="rounded-2xl border border-dashed border-white/15 px-5 py-4 md:ml-10">
                 <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
-                  <PinIcon className="h-3.5 w-3.5 text-[#8fb0ff]" /> {lang === 'th' ? 'จุดเริ่มต้น' : 'Where it all started'} · {formatDateRange(storyOrigin.start).split(' - ')[0]} ·{' '}
+                  <PinIcon className="h-3.5 w-3.5 text-[#8fb0ff]" /> {lang === 'th' ? 'จุดเริ่มต้น' : 'Where it all started'} · {formatMonth(storyOrigin.start, lang)} ·{' '}
                   {t(storyOrigin.place, lang)}
                 </p>
                 <p className="mt-1.5 text-sm font-medium text-white/80">{t(storyOrigin.role, lang)}</p>
@@ -482,7 +492,7 @@ export default function HomeClient({ posts }: { posts: Record<BlogLang, PostMeta
       {/* Footer */}
       <footer className="border-t border-white/[0.06] px-4 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 text-sm text-white/60 md:flex-row">
-          <p>© {new Date().getFullYear()} {profile.fullName}</p>
+          <p>© {now.getUTCFullYear()} {profile.fullName}</p>
           <nav className="flex flex-wrap justify-center gap-5" aria-label="Social profiles">
             {(
               [
