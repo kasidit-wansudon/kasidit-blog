@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // The career map is a static page, built from projects/career_story into public/story
   async rewrites() {
-    return [{ source: '/story', destination: '/story/index.html' }];
+    return ['/story', '/story/how', '/story/skills', '/story/try'].map((source) => ({ source, destination: '/story/index.html' }));
   },
 };
 
