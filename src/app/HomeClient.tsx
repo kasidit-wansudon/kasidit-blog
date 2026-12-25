@@ -82,7 +82,7 @@ export default function HomeClient({ posts, builtAt }: { posts: Record<BlogLang,
               <Link
                 key={n.href}
                 href={localHref(n.href)}
-                className="rounded-full px-3.5 py-1.5 text-sm text-white/70 transition hover:bg-white/5 hover:text-white"
+                className="rounded-full px-2.5 py-1.5 text-sm text-white/70 lg:px-3.5 transition hover:bg-white/5 hover:text-white"
               >
                 {t(n.label, lang)}
               </Link>

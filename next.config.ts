@@ -23,10 +23,11 @@ const nextConfig: NextConfig = {
       "frame-ancestors 'self'",
     ].join('; ');
     return [
+      // Not on the PDF resumes: a browser may show a PDF as an embedded object, which `object-src 'none'` forbids.
+      { source: '/:path((?!.*\\.pdf$).*)', headers: [{ key: 'Content-Security-Policy', value: csp }] },
       {
         source: '/:path*',
         headers: [
-          { key: 'Content-Security-Policy', value: csp },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },

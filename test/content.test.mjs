@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import pathRules from 'next/dist/compiled/path-to-regexp/index.js'; // the matcher Next uses for the addresses in next.config.ts
 
 const root = path.join(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -93,11 +94,17 @@ test('every page names its own address, not the home page', () => {
 
 test('every answer carries the safety headers, and the guestbook may still be reached', async () => {
   const { default: config } = await import('../next.config.ts');
-  const [{ source, headers }] = await config.headers();
-  const h = Object.fromEntries(headers.map((x) => [x.key, x.value]));
-  assert.equal(source, '/:path*');
-  assert.equal(h['X-Content-Type-Options'], 'nosniff');
-  assert.ok(h['Referrer-Policy'] && h['X-Frame-Options']);
+  const rules = await config.headers();
+  const headersOf = (address) =>
+    Object.fromEntries(rules.filter((r) => pathRules.pathToRegexp(r.source).test(address)).flatMap((r) => r.headers.map((x) => [x.key, x.value])));
+  for (const address of ['/', '/resume', '/en/blog', '/story', '/Resume_Kasidit_Wansudon_2026.pdf']) {
+    const h = headersOf(address);
+    assert.equal(h['X-Content-Type-Options'], 'nosniff', address);
+    assert.ok(h['Referrer-Policy'] && h['X-Frame-Options'], address);
+    // A PDF opens in the browser's own viewer, which the policy could block.
+    assert.equal('Content-Security-Policy' in h, !address.endsWith('.pdf'), address);
+  }
+  const h = headersOf('/guestbook');
   const api = new URL(read('src/app/guestbook/GuestbookClient.tsx').match(/const API = '([^']+)'/)[1]).origin;
   assert.ok(h['Content-Security-Policy'].match(/connect-src[^;]+/)[0].includes(api));
 });

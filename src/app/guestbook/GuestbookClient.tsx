@@ -138,7 +138,9 @@ export default function GuestbookClient() {
         return;
       }
       if (data.message) setMessages((prev) => [data.message as Message, ...(prev ?? [])]);
-      write('');
+      // What was typed while the message was on its way stays.
+      setText((typed) => (typed === text ? '' : typed));
+      if (draft.read() === text) draft.write('');
       if (loadError) load();
     } catch {
       setError(t.offline);
@@ -148,7 +150,7 @@ export default function GuestbookClient() {
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[22rem_1fr]">
       <form onSubmit={submit} className="h-fit rounded-3xl border border-white/10 bg-[#0a0b0f] p-6 lg:sticky lg:top-28">
         <p className="text-lg font-medium">{t.title}</p>
         <p className="mt-1 text-sm text-white/60">{t.hint}</p>
@@ -209,7 +211,7 @@ export default function GuestbookClient() {
         </button>
       </form>
 
-      <section aria-live="polite">
+      <section aria-live="polite" className="min-w-0">
         <div className="flex items-center justify-between">
           <p className="text-sm text-white/60">
             {messages ? t.count(messages.length) : loadError ? null : t.loading}
@@ -230,11 +232,11 @@ export default function GuestbookClient() {
           {(messages ?? []).map((m) => (
             <li key={m.id} className="rounded-2xl border border-white/10 bg-[#0a0b0f] p-5">
               <div className="flex items-center gap-3">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-[#2f6bff] to-[#8fb0ff] text-sm font-semibold text-black">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#2f6bff] to-[#8fb0ff] text-sm font-semibold text-black">
                   {[...(m.name || t.anonymous)][0].toUpperCase()}
                 </span>
-                <div>
-                  <p className="text-sm font-medium">{m.name || t.anonymous}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium">{m.name || t.anonymous}</p>
                   <p className="text-xs text-white/60">{timeAgo(m.created_at, lang)}</p>
                 </div>
               </div>
