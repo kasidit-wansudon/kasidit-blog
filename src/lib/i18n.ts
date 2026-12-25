@@ -246,6 +246,8 @@ export const quickLinks: {
   { title: 'KasionL1', url: 'https://l1.kasion.dev', group: 'kasion', note: { th: 'Career AI engine', en: 'Career AI engine' } },
   { title: 'Phlik Career', url: 'https://phlik.kasion.dev', group: 'kasion', note: { th: 'AI โค้ชอาชีพ', en: 'AI career coach' } },
   { title: 'QR Kasion', url: 'https://qr.kasion.dev', group: 'kasion', note: { th: 'IMEI → บาร์โค้ด', en: 'IMEI → barcode' } },
+  { title: 'Ride the Light', url: 'https://light.kasion.dev', group: 'kasion', note: { th: 'หนัง 3D ขี่ไปกับแสง', en: 'Scroll-driven 3D film' } },
+  { title: 'Renglón', url: 'https://renglon.kasion.dev', group: 'kasion', note: { th: 'งานสาธิต: อ่านบิลเม็กซิโก', en: 'Demonstration: Mexican invoices' } },
   { title: 'Oak Docs', url: 'https://kasidit-wansudon.github.io/oak-docs', group: 'kasidit-wans', note: { th: 'เอกสารเทคนิค', en: 'Technical docs' } },
 ];
 

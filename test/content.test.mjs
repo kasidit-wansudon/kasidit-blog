@@ -51,6 +51,12 @@ test('images and files named in the pages are in public/', () => {
   assert.deepEqual(missing, []);
 });
 
+test('every site in the quick links has a note in Thai and English and is listed once', async () => {
+  const { quickLinks } = await import('../src/lib/i18n.ts');
+  for (const q of quickLinks) assert.ok(q.title && q.note.th && q.note.en, q.url);
+  assert.equal(new Set(quickLinks.map((q) => q.url)).size, quickLinks.length);
+});
+
 test('the share image has the size the pages announce', () => {
   const png = fs.readFileSync(path.join(root, 'public/og-image.png'));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
