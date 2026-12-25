@@ -1,17 +1,14 @@
 // src/app/guestbook/page.tsx — guestbook backed by Cloudflare D1 (guestbook.kasion.dev)
-import type { Metadata } from 'next';
-
 import SiteNav from '@/components/SiteNav';
-import { SITE_URL } from '@/lib/blog';
+import { pageMeta } from '@/lib/meta';
 import GuestbookClient from './GuestbookClient';
 import GuestbookHeader from './GuestbookHeader';
 
-export const metadata: Metadata = {
-  title: 'Guestbook | Kasidit Wansudon',
-  description:
-    'Guestbook ของ Kasidit Wansudon — ฝากข้อความ ทักทาย หรือถามเรื่อง AI และ coding / Leave a message, say hi or ask about AI and coding.',
-  alternates: { canonical: `${SITE_URL}/guestbook` },
-};
+export const metadata = pageMeta(
+  '/guestbook',
+  'Guestbook | Kasidit Wansudon',
+  'Guestbook ของ Kasidit Wansudon — ฝากข้อความ ทักทาย หรือถามเรื่อง AI และ coding / Leave a message, say hi or ask about AI and coding.',
+);
 
 export default function GuestbookPage() {
   return (

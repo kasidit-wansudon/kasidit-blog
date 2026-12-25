@@ -13,9 +13,6 @@ export const metadata: Metadata = {
   description:
     'Kasidit Wansudon – Full‑stack developer & PM based in Mexico City. Sharing blog posts, real-world projects, and a guestbook for feedback.',
   metadataBase: new URL('https://kasidit-wans.com'),
-  alternates: {
-    canonical: 'https://kasidit-wans.com',
-  },
   keywords: [
     'Kasidit Wansudon',
     'Full-stack Developer',
