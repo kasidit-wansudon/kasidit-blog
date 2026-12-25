@@ -132,7 +132,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-20 lg:grid-cols-[1fr_15rem]">
-        <article className="article mx-auto w-full max-w-3xl" dangerouslySetInnerHTML={{ __html: post.html }} />
+        <article className="article mx-auto w-full min-w-0 max-w-3xl" dangerouslySetInnerHTML={{ __html: post.html }} />
 
         {post.headings.length > 2 ? (
           <aside className="hidden lg:block">

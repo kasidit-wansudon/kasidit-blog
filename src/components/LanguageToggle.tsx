@@ -45,7 +45,7 @@ export function LanguageToggle({
             onClick={() => choose(code)}
             disabled={disabled}
             aria-pressed={active === code}
-            className={`px-3 py-1 uppercase tracking-[0.18em] transition disabled:opacity-30 ${
+            className={`px-2 py-1 uppercase tracking-[0.18em] transition sm:px-3 disabled:opacity-30 ${
               active === code ? 'bg-white text-black' : 'bg-transparent text-slate-300 hover:bg-slate-900 hover:text-sky-300'
             }`}
           >

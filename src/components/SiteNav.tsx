@@ -49,7 +49,7 @@ export default function SiteNav({
               key={i.key}
               href={i.href}
               aria-current={active === i.key ? 'page' : undefined}
-              className={`rounded-full px-2.5 py-1.5 text-sm transition sm:px-3 ${
+              className={`rounded-full px-1.5 py-1.5 text-sm transition sm:px-3 ${
                 active === i.key ? 'bg-white text-black' : 'text-white/65 hover:bg-white/5 hover:text-white'
               }`}
             >
