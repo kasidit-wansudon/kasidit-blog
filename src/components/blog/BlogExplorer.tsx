@@ -29,9 +29,24 @@ export default function BlogExplorer({
   const [tag, setTag] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [now, setNow] = useState<number | null>(null);
-  // Only after hydration: the page is static, so the build time would be the wrong "now".
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setNow(Date.now()), []);
+  // Only after hydration: the page is static, so it knows neither the time nor the address of this visit.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(Date.now());
+    setTag(asked.get('tag'));
+    setQ(asked.get('q') ?? '');
+  }, []);
+
+  /** The filter lives in the address too, so back from a post and reload keep it. */
+  const filter = (nextTag: string | null, nextQ: string) => {
+    setTag(nextTag);
+    setQ(nextQ);
+    const asked = new URLSearchParams();
+    if (nextTag) asked.set('tag', nextTag);
+    if (nextQ.trim()) asked.set('q', nextQ);
+    window.history.replaceState(null, '', `${window.location.pathname}${asked.size ? `?${asked}` : ''}`);
+  };
 
   const tags = useMemo(() => {
     const count = new Map<string, number>();
@@ -58,23 +73,25 @@ export default function BlogExplorer({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setTag(null)}
+            aria-pressed={!tag}
+            onClick={() => filter(null, q)}
             className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
               !tag ? 'border-white bg-white text-black' : 'border-white/10 text-white/60 hover:border-white/30 hover:text-white'
             }`}
           >
-            All <span className={!tag ? 'text-black/50' : 'text-white/30'}>{posts.length}</span>
+            {tx.all} <span className={!tag ? 'text-black/65' : 'text-white/60'}>{posts.length}</span>
           </button>
           {tags.map(([t, n]) => (
             <button
               key={t}
               type="button"
-              onClick={() => setTag(t === tag ? null : t)}
+              aria-pressed={t === tag}
+              onClick={() => filter(t === tag ? null : t, q)}
               className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
                 t === tag ? 'border-white bg-white text-black' : 'border-white/10 text-white/60 hover:border-white/30 hover:text-white'
               }`}
             >
-              {t} <span className={t === tag ? 'text-black/50' : 'text-white/30'}>{n}</span>
+              {t} <span className={t === tag ? 'text-black/65' : 'text-white/60'}>{n}</span>
             </button>
           ))}
         </div>
@@ -93,20 +110,20 @@ export default function BlogExplorer({
           </svg>
           <input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => filter(tag, e.target.value)}
             placeholder={tx.search}
-            className="h-10 w-full rounded-full border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#2f6bff]/60"
+            className="h-10 w-full rounded-full border border-white/10 bg-white/[0.03] pl-10 pr-4 text-sm text-white placeholder:text-white/60 outline-none focus:border-[#2f6bff]/60"
           />
         </label>
       </div>
 
-      {shown.length === 0 ? <p className="mt-16 text-center text-white/45">{tx.empty}</p> : null}
+      {shown.length === 0 ? <p className="mt-16 text-center text-white/60">{tx.empty}</p> : null}
 
       {Object.entries(byYear)
         .sort((a, b) => (a[0] < b[0] ? 1 : -1))
         .map(([year, list]) => (
           <section key={year} className="mt-14">
-            <h2 className="flex items-center gap-4 text-sm font-medium text-white/40">
+            <h2 className="flex items-center gap-4 text-sm font-medium text-white/60">
               {year}
               <span className="h-px flex-1 bg-white/10" />
               <span>
@@ -120,17 +137,17 @@ export default function BlogExplorer({
                     href={blogPath(lang, p.slug)}
                     className="group grid gap-2 py-5 transition md:grid-cols-[7.5rem_1fr_auto] md:items-baseline md:gap-6"
                   >
-                    <time dateTime={p.date} className="text-sm text-white/40">
+                    <time dateTime={p.date} className="text-sm text-white/60">
                       {dates[p.slug]}
                     </time>
                     <span>
                       <span className="block text-lg font-medium tracking-tight text-white transition group-hover:text-[#b9ccff]">
                         {p.title}
                       </span>
-                      <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-white/50">{p.excerpt}</span>
+                      <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-white/60">{p.excerpt}</span>
                     </span>
                     <span
-                      className="text-xs tabular-nums text-white/35 md:min-w-10 md:text-right"
+                      className="text-xs tabular-nums text-white/60 md:min-w-10 md:text-right"
                       title={tx.readTime(p.readingMinutes)}
                     >
                       {now ? age(p.date, now) : ''}

@@ -117,7 +117,8 @@ export function getPost(slug: string, lang: BlogLang = 'th'): Post | null {
       },
     },
   });
-  const html = marked.parse(body, { async: false }) as string;
+  // Wide code and tables scroll sideways: tabindex lets the keyboard reach and scroll them.
+  const html = (marked.parse(body, { async: false }) as string).replace(/<(pre|table)>/g, '<$1 tabindex="0">');
   return { ...meta, html, headings };
 }
 

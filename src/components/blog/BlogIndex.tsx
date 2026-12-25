@@ -28,6 +28,7 @@ export function blogIndexMetadata(lang: BlogLang): Metadata {
       locale: lang === 'en' ? 'en_US' : 'th_TH',
       images: ['/og-image.png'],
     },
+    twitter: { card: 'summary_large_image', title: tx.metaTitle, description: tx.metaDesc, site: '@KasiditWans', images: ['/og-image.png'] },
   };
 }
 
@@ -75,7 +76,7 @@ export default function BlogIndex({ lang }: { lang: BlogLang }) {
             <span className="text-white/45">{tx.h1b}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-white/60 md:text-lg">{tx.lead}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/45">
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/60">
             <span>{tx.count(posts.length)}</span>
             <span className="h-3 w-px bg-white/15" />
             <a href={`${blogPath(lang)}/rss.xml`} className="inline-flex items-center gap-1.5 transition hover:text-white">

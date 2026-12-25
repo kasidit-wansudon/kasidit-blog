@@ -96,7 +96,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
           aria-hidden
         />
         <div className="relative mx-auto max-w-3xl">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-white/40">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-white/60">
             <Link href="/" className="hover:text-white">
               Home
             </Link>
@@ -114,7 +114,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
           </nav>
           <h1 className="mt-5 text-3xl font-medium leading-[1.2] tracking-[-0.035em] md:text-5xl">{post.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-white/60">{post.excerpt}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/45">
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/60">
             <span className="text-white/75">Kasidit Wansudon</span>
             <span className="h-3 w-px bg-white/15" />
             <time dateTime={post.date}>{formatDate(post.date, lang)}</time>
@@ -123,7 +123,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
           </div>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {post.tags.map((t) => (
-              <span key={t} className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-white/55">
+              <span key={t} className="rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-white/60">
                 {t}
               </span>
             ))}
@@ -137,11 +137,11 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
         {post.headings.length > 2 ? (
           <aside className="hidden lg:block">
             <div className="sticky top-28 rounded-2xl border border-white/10 bg-[#0a0b0f] p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">{tx.toc}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">{tx.toc}</p>
               <ol className="mt-3 space-y-2 text-sm">
                 {post.headings.map((hd) => (
                   <li key={hd.id}>
-                    <a href={`#${hd.id}`} className="text-white/55 transition hover:text-white">
+                    <a href={`#${hd.id}`} className="text-white/60 transition hover:text-white">
                       {hd.text}
                     </a>
                   </li>
@@ -155,7 +155,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
       <section className="mx-auto max-w-3xl px-4 pb-24">
         <div className="rounded-3xl border border-[#2f6bff]/40 bg-linear-to-br from-[#2f6bff]/12 to-[#0a0b0f] p-6 md:p-8">
           <p className="text-lg font-medium">{tx.ctaTitle}</p>
-          <p className="mt-1 text-white/55">{tx.ctaBody}</p>
+          <p className="mt-1 text-white/60">{tx.ctaBody}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/guestbook" className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">
               {tx.ctaGuestbook}
@@ -174,7 +174,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
         <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label="Post navigation">
           {older ? (
             <Link href={blogPath(lang, older.slug)} className="rounded-2xl border border-white/10 p-5 transition hover:border-white/30">
-              <span className="text-xs text-white/40">{tx.prev}</span>
+              <span className="text-xs text-white/60">{tx.prev}</span>
               <span className="mt-1 block font-medium leading-snug">{older.title}</span>
             </Link>
           ) : (
@@ -185,7 +185,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
               href={blogPath(lang, newer.slug)}
               className="rounded-2xl border border-white/10 p-5 text-right transition hover:border-white/30"
             >
-              <span className="text-xs text-white/40">{tx.next}</span>
+              <span className="text-xs text-white/60">{tx.next}</span>
               <span className="mt-1 block font-medium leading-snug">{newer.title}</span>
             </Link>
           ) : null}
@@ -199,7 +199,7 @@ export default function PostView({ slug, lang }: { slug: string; lang: BlogLang 
                 <li key={r.slug}>
                   <Link href={blogPath(lang, r.slug)} className="group block py-4">
                     <span className="font-medium transition group-hover:text-[#b9ccff]">{r.title}</span>
-                    <span className="mt-1 block text-sm text-white/45">{formatDate(r.date, lang)}</span>
+                    <span className="mt-1 block text-sm text-white/60">{formatDate(r.date, lang)}</span>
                   </Link>
                 </li>
               ))}

@@ -22,7 +22,8 @@ const T = {
     loading: 'กำลังโหลด…',
     count: (n: number) => `${n} ข้อความล่าสุด`,
     refresh: 'รีเฟรช',
-    loadError: 'โหลดข้อความไม่สำเร็จ',
+    anonymous: 'ไม่ระบุชื่อ',
+    loadError: 'โหลดข้อความไม่สำเร็จ ลองกดรีเฟรชอีกครั้งครับ',
     empty: 'ยังไม่มีข้อความ — เป็นคนแรกเลยครับ',
     failed: 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งครับ',
     offline: 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้งครับ',
@@ -41,9 +42,10 @@ const T = {
     send: 'Send message',
     sending: 'Sending…',
     loading: 'Loading…',
-    count: (n: number) => `${n} latest messages`,
+    count: (n: number) => (n === 1 ? '1 message' : `${n} latest messages`),
     refresh: 'Refresh',
-    loadError: 'Could not load messages',
+    anonymous: 'Anonymous',
+    loadError: 'Could not load messages, please press Refresh',
     empty: 'No messages yet — be the first',
     failed: 'Could not send, please try again',
     offline: 'Connection failed, please try again',
@@ -52,6 +54,25 @@ const T = {
       too_many_links: 'Only one link is allowed',
       rate_limited: 'Too many messages, try again in 10 minutes',
     } as Record<string, string>,
+  },
+};
+
+// The unsent message survives a reload of this tab.
+const DRAFT = 'kw-guestbook-draft';
+const draft = {
+  read: () => {
+    try {
+      return window.sessionStorage.getItem(DRAFT) ?? '';
+    } catch {
+      return '';
+    }
+  },
+  write: (text: string) => {
+    try {
+      window.sessionStorage.setItem(DRAFT, text);
+    } catch {
+      /* storage blocked: the draft just won't survive a reload */
+    }
   },
 };
 
@@ -84,16 +105,21 @@ export default function GuestbookClient() {
       setMessages(data.messages);
       setLoadError(false);
     } catch {
-      setLoadError(true);
-      setMessages([]);
+      setLoadError(true); // messages that are already on the page stay there
     }
   }, []);
 
   useEffect(() => {
-    // Sets state only after the answer arrives.
+    // Only in the browser: the server knows neither the messages nor the draft.
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    setText((typed) => typed || draft.read());
     load();
   }, [load]);
+
+  const write = (value: string) => {
+    setText(value);
+    draft.write(value);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +138,8 @@ export default function GuestbookClient() {
         return;
       }
       if (data.message) setMessages((prev) => [data.message as Message, ...(prev ?? [])]);
-      setText('');
+      write('');
+      if (loadError) load();
     } catch {
       setError(t.offline);
     } finally {
@@ -124,9 +151,9 @@ export default function GuestbookClient() {
     <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
       <form onSubmit={submit} className="h-fit rounded-3xl border border-white/10 bg-[#0a0b0f] p-6 lg:sticky lg:top-28">
         <p className="text-lg font-medium">{t.title}</p>
-        <p className="mt-1 text-sm text-white/45">{t.hint}</p>
+        <p className="mt-1 text-sm text-white/60">{t.hint}</p>
 
-        <label className="mt-5 block text-xs text-white/50" htmlFor="gb-name">
+        <label className="mt-5 block text-xs text-white/60" htmlFor="gb-name">
           {t.name}
         </label>
         <input
@@ -134,25 +161,25 @@ export default function GuestbookClient() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder="Anonymous"
-          className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black px-3.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-[#2f6bff]/70"
+          placeholder={t.anonymous}
+          className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black px-3.5 text-sm text-white placeholder:text-white/50 outline-none focus:border-[#2f6bff]/70"
         />
 
-        <label className="mt-4 block text-xs text-white/50" htmlFor="gb-message">
+        <label className="mt-4 block text-xs text-white/60" htmlFor="gb-message">
           {t.message}
         </label>
         <textarea
           id="gb-message"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => write(e.target.value)}
           required
           minLength={2}
           maxLength={500}
           rows={5}
           placeholder={t.placeholder}
-          className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-black px-3.5 py-3 text-sm leading-relaxed text-white placeholder:text-white/30 outline-none focus:border-[#2f6bff]/70"
+          className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-black px-3.5 py-3 text-sm leading-relaxed text-white placeholder:text-white/50 outline-none focus:border-[#2f6bff]/70"
         />
-        <p className="mt-1 text-right text-[11px] text-white/30">{text.length}/500</p>
+        <p className="mt-1 text-right text-[11px] text-white/60">{text.length}/500</p>
 
         {/* Honeypot, hidden from people and assistive tech */}
         <input
@@ -166,15 +193,15 @@ export default function GuestbookClient() {
           name="website"
         />
 
-        {error ? <p className="mt-2 text-sm text-rose-300">{error}</p> : null}
+        {error ? <p role="alert" className="mt-2 text-sm text-rose-300">{error}</p> : null}
 
         <button
           type="submit"
-          disabled={sending || text.trim().length < 2}
-          className="group mt-4 inline-flex w-full items-center justify-between rounded-full bg-white py-1.5 pl-5 pr-1.5 text-[15px] font-semibold text-black shadow-[0_18px_40px_-18px_rgba(47,107,255,0.85)] transition disabled:opacity-40"
+          aria-disabled={sending || text.trim().length < 2} // not `disabled`: that would throw the keyboard back to the top of the page
+          className="group mt-4 inline-flex w-full items-center justify-between rounded-full bg-white py-1.5 pl-5 pr-1.5 text-[15px] font-semibold text-black shadow-[0_18px_40px_-18px_rgba(47,107,255,0.85)] transition aria-disabled:opacity-40"
         >
           {sending ? t.sending : t.send}
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#2f6bff] text-white transition group-enabled:group-hover:rotate-45">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#2f6bff] text-white transition group-hover:rotate-45">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
               <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -184,17 +211,17 @@ export default function GuestbookClient() {
 
       <section aria-live="polite">
         <div className="flex items-center justify-between">
-          <p className="text-sm text-white/45">
-            {messages === null ? t.loading : t.count(messages.length)}
+          <p className="text-sm text-white/60">
+            {messages ? t.count(messages.length) : loadError ? null : t.loading}
           </p>
-          <button type="button" onClick={load} className="text-sm text-white/45 transition hover:text-white">
+          <button type="button" onClick={load} className="text-sm text-white/60 transition hover:text-white">
             {t.refresh}
           </button>
         </div>
 
         {loadError ? <p className="mt-6 text-sm text-rose-300">{t.loadError}</p> : null}
         {messages && messages.length === 0 && !loadError ? (
-          <div className="mt-6 rounded-3xl border border-dashed border-white/15 p-10 text-center text-white/45">
+          <div className="mt-6 rounded-3xl border border-dashed border-white/15 p-10 text-center text-white/60">
             {t.empty}
           </div>
         ) : null}
@@ -204,11 +231,11 @@ export default function GuestbookClient() {
             <li key={m.id} className="rounded-2xl border border-white/10 bg-[#0a0b0f] p-5">
               <div className="flex items-center gap-3">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-[#2f6bff] to-[#8fb0ff] text-sm font-semibold text-black">
-                  {(m.name || 'A').slice(0, 1).toUpperCase()}
+                  {[...(m.name || t.anonymous)][0].toUpperCase()}
                 </span>
                 <div>
-                  <p className="text-sm font-medium">{m.name || 'Anonymous'}</p>
-                  <p className="text-xs text-white/40">{timeAgo(m.created_at, lang)}</p>
+                  <p className="text-sm font-medium">{m.name || t.anonymous}</p>
+                  <p className="text-xs text-white/60">{timeAgo(m.created_at, lang)}</p>
                 </div>
               </div>
               <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-white/75">{m.message}</p>

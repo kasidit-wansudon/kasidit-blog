@@ -214,7 +214,7 @@ export default function CascadeClient() {
           <div className="space-y-4">
             <div>
               <p className="font-medium text-slate-50">{L('รูปแบบที่แนะนำ (คัดลอกไปใช้ได้ทันที)', 'Suggested format (copy and use)')}</p>
-              <pre className="mt-2 overflow-auto rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-xs text-slate-200">{`# Cascade Usage History
+              <pre tabIndex={0} className="mt-2 overflow-auto rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-xs text-slate-200">{`# Cascade Usage History
 
 ## 2025-__-__
 - Work item: (one-line summary)
