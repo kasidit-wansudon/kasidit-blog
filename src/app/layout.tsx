@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     locale: 'th_TH',
     images: [
       {
-        url: '/og-image.png', // สร้างไฟล์ทีหลังได้ ตอนนี้จะชี้ path นี้ไว้ก่อน
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'Kasidit Wansudon | Full‑stack Developer',
